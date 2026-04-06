@@ -1,0 +1,232 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// User Table
+model User {
+  id       Int     @id @default(autoincrement())
+  name     String
+  email    String  @unique
+  password String
+  status   Boolean @default(true)
+  verified Boolean @default(false)
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+  deletedAt DateTime? // soft delete
+
+  roles          UserRoleRelation[]
+  keystores      Keystore[]
+  categories     Category[]
+  createdRecords FinancialRecord[]  @relation("RecordCreatedBy")
+  deletedRecords FinancialRecord[]  @relation("RecordDeletedBy")
+  auditLogs      AuditLog[]
+
+  @@index([email])
+}
+
+// Many to Many join table for assigning multiple role to one user
+model UserRoleRelation {
+  id     Int @id @default(autoincrement())
+  userId Int @map("user_id")
+  roleId Int
+
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@unique([userId, roleId])
+  @@index([userId])
+  @@index([roleId])
+}
+
+model Role {
+  id     Int      @id @default(autoincrement())
+  code   RoleCode @unique
+  status Boolean  @default(true)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  users UserRoleRelation[]
+
+  @@index([code])
+}
+
+enum RoleCode {
+  USER
+  ADMIN
+  VIEWER
+  ANALYST
+}
+
+// Keystore Table for JWT token management
+model Keystore {
+  id           Int     @id @default(autoincrement())
+  clientId     Int     @map("client_id")
+  primaryKey   String  @map("primary_key")
+  secondaryKey String  @map("secondary_key")
+  status       Boolean @default(true)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  client User @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@index([clientId])
+  @@index([clientId, primaryKey, status])
+  @@index([clientId, primaryKey, secondaryKey])
+  @@map("keystores")
+}
+
+// ApiKey Table for API key management
+model ApiKey {
+  id          Int          @id @default(autoincrement())
+  key         String       @unique
+  version     Int          @default(1)
+  permissions Permission[] // Array of permission strings
+  comments    String[] // Array of comment strings
+  status      Boolean      @default(true)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@index([key, status])
+  @@map("api_keys")
+}
+
+enum Permission {
+  GENERAL
+}
+
+// ─── Enums ───────────────────────────────────────────────────
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+  TRANSFER
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+  SOFT_DELETE
+  RESTORE
+  LOGIN
+  LOGOUT
+  PASSWORD_CHANGE
+  ROLE_CHANGE
+  STATUS_CHANGE
+}
+
+// ─── Categories ───────────────────────────────────────────────
+
+model Category {
+  id          String  @id @default(uuid())
+  name        String  @unique
+  description String?
+  color       String? // hex e.g. #FF5733 (for UI)
+  icon        String? // icon slug e.g. "shopping-cart"
+
+  createdById Int
+  createdBy   User @relation(fields: [createdById], references: [id])
+
+  records FinancialRecord[]
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@index([name])
+  @@map("categories")
+}
+
+// ─── Financial Records ────────────────────────────────────────
+
+model FinancialRecord {
+  id          String          @id @default(uuid())
+  amount      Decimal         @db.Decimal(15, 2) // supports up to 999 trillion
+  type        TransactionType
+  date        DateTime // actual transaction date
+  description String
+  notes       String?
+
+  // Relations
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id])
+
+  createdById Int
+  createdBy   User @relation("RecordCreatedBy", fields: [createdById], references: [id])
+
+  deletedById Int?
+  deletedBy   User? @relation("RecordDeletedBy", fields: [deletedById], references: [id])
+
+  tags RecordTag[]
+
+  // Timestamps & soft delete
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime? // null = active record
+
+  @@index([createdById])
+  @@index([categoryId])
+  @@index([type])
+  @@index([date])
+  @@index([deletedAt]) // fast active-record queries
+  @@index([date, type]) // dashboard trend queries
+  @@index([categoryId, type]) // category-wise breakdown
+  @@map("financial_records")
+}
+
+// ─── Tags ─────────────────────────────────────────────────────
+
+model Tag {
+  id      String      @id @default(uuid())
+  name    String      @unique
+  records RecordTag[]
+
+  createdAt DateTime @default(now())
+
+  @@map("tags")
+}
+
+model RecordTag {
+  recordId String
+  tagId    String
+
+  record FinancialRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  tag    Tag             @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([recordId, tagId]) // composite PK, no duplicates
+  @@map("record_tags")
+}
+
+// ─── Audit Logs ───────────────────────────────────────────────
+
+model AuditLog {
+  id        String      @id @default(uuid())
+  userId    Int? // null if system-generated
+  user      User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    AuditAction
+  entity    String // model name e.g. "FinancialRecord"
+  entityId  String? // affected record's ID
+  oldValues Json? // snapshot before change
+  newValues Json? // snapshot after change
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime    @default(now())
+
+  @@index([userId])
+  @@index([entity, entityId])
+  @@index([action])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
