@@ -5,9 +5,10 @@
   "main": "index.js",
   "scripts": {
     "lint:fix": "eslint . --fix",
-    "build": "npx tsc -b",
+    "postinstall": "npx prisma generate",
+    "build": "npx prisma generate && npx tsc -b",
     "dev": "nodemon",
-    "start": "npm run build && npm run serve",
+    "start": "node dist/index.js",
     "serve": "node -r dotenv/config dist/index.js",
     "test": "jest",
     "prettier:base": "prettier --parser typescript --single-quote",

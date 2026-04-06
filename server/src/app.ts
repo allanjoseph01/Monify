@@ -17,8 +17,8 @@ const redisClient = createClient({ url: process.env.REDIS_URL });
 redisClient.connect().catch(console.error);
 
 const apiLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100, // Limit each IP to 100 requests per `window`
+  windowMs: 15 * 60 * 1000,
+  max: 100,
   standardHeaders: true,
   legacyHeaders: false,
   store: new RedisStore({
@@ -30,7 +30,6 @@ const apiLimiter = rateLimit({
 
 export const app = express();
 
-// Adjust the size of response body as per requirement
 app.use(express.json({ limit: '10mb' }));
 app.use(
   express.urlencoded({
@@ -39,7 +38,7 @@ app.use(
     parameterLimit: 50000,
   }),
 );
-// Allows cross origin reference
+
 app.use(
   cors({
     origin: originUrl,
@@ -48,24 +47,22 @@ app.use(
   }),
 );
 app.use(cookieParser());
-// Adds security header, express best security practice
+
 app.use(helmet());
 
-if (!isProduction) {
-  app.use(
-    '/api-docs',
-    swaggerUi.serve,
-    swaggerUi.setup(generateOpenAPIDocument(), {
-      swaggerOptions: {
-        persistAuthorization: true,
-        tryItOutEnabled: true,
-        displayRequestDuration: true,
-      },
-      customCss: '.swagger-ui .topbar { display: none }',
-    })
-  );
-}
-// Main routes
+app.use(
+  '/api-docs',
+  swaggerUi.serve,
+  swaggerUi.setup(generateOpenAPIDocument(), {
+    swaggerOptions: {
+      persistAuthorization: true,
+      tryItOutEnabled: true,
+      displayRequestDuration: true,
+    },
+    customCss: '.swagger-ui .topbar { display: none }',
+  })
+);
+
 app.use('/', apiLimiter, router);
 
 app.use((_req, _res, next) => next(new NotFoundError()));
