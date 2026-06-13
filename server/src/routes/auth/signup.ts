@@ -24,7 +24,7 @@ registry.registerPath({
   security: [{ apiKey: [] }],
   request: {
     body: {
-      description: 'The user details and choice of role (USER, ADMIN, VIEWER, ANALYST).',
+      description: 'The user details and choice of role (USER, ADMIN).',
       content: {
         'application/json': {
           schema: schema.signup,

@@ -51,9 +51,9 @@ registry.registerPath({
   responses: { 200: { description: 'Success' } },
 });
 
-router.get('/summary', authentication, requireRole(['ADMIN', 'ANALYST']), controller.getSummary as RequestHandler);
-router.get('/category-totals', authentication, requireRole(['ADMIN', 'ANALYST']), controller.getCategoryTotals as RequestHandler);
-router.get('/trends', authentication, requireRole(['ADMIN', 'ANALYST']), controller.getMonthlyTrends as RequestHandler);
-router.get('/top-spending', authentication, requireRole(['ADMIN', 'ANALYST']), controller.getTopSpending as RequestHandler);
+router.get('/summary', authentication, requireRole(['ADMIN', 'USER']), controller.getSummary as RequestHandler);
+router.get('/category-totals', authentication, requireRole(['ADMIN', 'USER']), controller.getCategoryTotals as RequestHandler);
+router.get('/trends', authentication, requireRole(['ADMIN', 'USER']), controller.getMonthlyTrends as RequestHandler);
+router.get('/top-spending', authentication, requireRole(['ADMIN', 'USER']), controller.getTopSpending as RequestHandler);
 
 export default router;

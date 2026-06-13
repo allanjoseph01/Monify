@@ -12,7 +12,6 @@ export const serverUrl =
     process.env.SERVER_URL ||
     (port ? `http://localhost:${port}` : 'http://localhost:9090');
 
-// JWT token configuration
 export const tokenInfo = {
     accessTokenValidity: parseInt(process.env.ACCESS_TOKEN_VALIDITY_SEC || '0'),
     refreshTokenValidity: parseInt(
@@ -24,7 +23,6 @@ export const tokenInfo = {
     jwtPublicKey: process.env.JWT_PUBLIC_KEY || '',
 };
 
-// Cookie options
 const cookieMaxAgeSeconds = Number(process.env.COOKIE_MAX_AGE_SEC ?? 3600000);
 const cookieDomain = process.env.COOKIE_DOMAIN;
 

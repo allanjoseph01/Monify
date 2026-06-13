@@ -6,7 +6,6 @@ async function main() {
   const roles = [
     { code: RoleCode.USER },
     { code: RoleCode.ADMIN },
-    { code: RoleCode.VIEWER },
     { code: RoleCode.ANALYST },
   ];
 

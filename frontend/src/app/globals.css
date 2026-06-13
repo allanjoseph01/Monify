@@ -1,0 +1,129 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: 'Inter', sans-serif;
+  --font-heading: 'Inter', sans-serif;
+  
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  
+  --color-accent: var(--accent);
+  --color-accent-light: var(--accent-light);
+  --color-accent-foreground: var(--accent-foreground);
+  
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  
+  --color-success: var(--success);
+  --color-success-light: var(--success-light);
+  --color-danger: var(--danger);
+  --color-danger-light: var(--danger-light);
+  --color-warning: var(--warning);
+  --color-warning-light: var(--warning-light);
+  
+  --color-income: var(--income);
+  --color-expense: var(--expense);
+  --color-transfer: var(--transfer);
+  
+  --color-border: var(--border);
+  --color-border-muted: var(--border-muted);
+  
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  
+  --radius-lg: var(--radius);
+  
+  /* shadcn compat mapping */
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+:root {
+  /* Backgrounds */
+  --background: #F4F6F8;
+  --foreground: #1A2636;
+  --surface: #FFFFFF;
+  --surface-muted: #EEF1F5;
+
+  /* Primary brand */
+  --primary: #2C5F8A;
+  --primary-hover: #1E4D73;
+  --primary-foreground: #FFFFFF;
+
+  /* Accents */
+  --accent: #5B8FA8;
+  --accent-light: #E8F2F7;
+  --accent-foreground: #FFFFFF;
+
+  /* Text */
+  --text-primary: #1A2636;
+  --text-secondary: #4A5568;
+  --text-muted: #94A3B8;
+
+  /* Semantic */
+  --success: #2E7D52;
+  --success-light: #E8F5EE;
+  --danger: #C0392B;
+  --danger-light: #FDECEA;
+  --warning: #B7791F;
+  --warning-light: #FEF3CD;
+  --income: #2E7D52;
+  --expense: #C0392B;
+  --transfer: #2C5F8A;
+
+  /* UI */
+  --border: #DDE3EA;
+  --border-muted: #EEF1F5;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --radius: 10px;
+
+  /* shadcn compat */
+  --card: var(--surface);
+  --card-foreground: var(--text-primary);
+  --popover: var(--surface);
+  --popover-foreground: var(--text-primary);
+  --muted: var(--surface-muted);
+  --muted-foreground: var(--text-muted);
+  --destructive: var(--danger);
+  --destructive-foreground: var(--primary-foreground);
+  --input: var(--border);
+  --ring: var(--primary);
+}
+
+
+@layer base {
+  * {
+    @apply border-border outline-primary/50;
+  }
+  body {
+    @apply bg-background text-text-primary font-sans antialiased;
+    font-size: 14px;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-semibold text-text-primary;
+  }
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}

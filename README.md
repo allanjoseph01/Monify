@@ -7,7 +7,7 @@ Monify is a high-performance, secure, and professional personal finance manageme
 ## 🚀 Key Features
 
 ### 🔐 Security & Authentication
-- **Multi-Role RBAC**: Support for `ADMIN`, `USER`, `ANALYST`, and `VIEWER` roles.
+- **Multi-Role RBAC**: Support for `ADMIN`, `USER`, and `ANALYST` roles.
 - **Dual Token System**: JWT-based access and refresh tokens with rotation and cookie support.
 - **API Key Protection**: All endpoints (except health) require a valid `x-api-key`.
 - **Hardened**: Built with `Helmet`, `CORS`, and Redis-backed `Rate Limiting`.
@@ -127,12 +127,12 @@ Once the server is running, visit:
 Use the **Authorize** button to set your `x-api-key`.
 
 ### Role Permissions Overview:
-| Endpoint Group | ADMIN | ANALYST | USER | VIEWER |
-| :--- | :---: | :---: | :---: | :---: |
-| **Auth** | ✅ | ✅ | ✅ | ✅ |
-| **Financial Records** | Manages All | View All | View Own | View Only |
-| **User Mgmt** | ✅ | ❌ | ❌ | ❌ |
-| **Dashboard** | ✅ | ✅ | ❌ | ❌ |
+| Endpoint Group | ADMIN | ANALYST | USER |
+| :--- | :---: | :---: | :---: |
+| **Auth** | ✅ | ✅ | ✅ |
+| **Financial Records** | Manages All | View All | View Own |
+| **User Mgmt** | ✅ | ❌ | ❌ |
+| **Dashboard** | ✅ | ✅ | ❌ |
 
 ---
 

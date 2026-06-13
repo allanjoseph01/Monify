@@ -12,7 +12,6 @@ export const authorize = (...allowedRoles: RoleCode[]): RequestHandler => {
                 throw new ForbiddenError('Authentication required');
             }
 
-            // Check if user has any of the allowed roles
             const userRoleCodes = protectedReq.user.roles.map(
                 (role) => role.code,
             );

@@ -4,11 +4,17 @@ const prisma = new PrismaClient();
 
 export class UserRepository {
   async findAll(): Promise<User[]> {
-    return prisma.user.findMany({ where: { deletedAt: null } });
+    return prisma.user.findMany({ 
+      where: { deletedAt: null },
+      include: { roles: { include: { role: true } } }
+    });
   }
 
   async findById(id: number): Promise<User | null> {
-    return prisma.user.findFirst({ where: { id, deletedAt: null } });
+    return prisma.user.findFirst({ 
+      where: { id, deletedAt: null },
+      include: { roles: { include: { role: true } } }
+    });
   }
 
   async create(data: any): Promise<User> {

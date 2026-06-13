@@ -43,13 +43,13 @@ const signup = z.object({
         example: 'strongPassword123',
     }),
     role: z
-        .enum([RoleCode.USER, RoleCode.ADMIN, RoleCode.ANALYST, RoleCode.VIEWER])
+        .enum([RoleCode.USER, RoleCode.ADMIN])
         .optional()
         .default(RoleCode.USER)
         .openapi({
             description: 'User role in the system. Defaults to USER.',
             example: RoleCode.ADMIN,
-            enum: Object.values(RoleCode),
+            enum: [RoleCode.USER, RoleCode.ADMIN],
         }),
 });
 

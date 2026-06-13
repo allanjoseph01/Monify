@@ -8,6 +8,7 @@ import userRoutes from './users.routes';
 import financialRecordRoutes from './financial-records.routes';
 import categoryRoutes from './categories.routes';
 import dashboardRoutes from './dashboard.routes';
+import aiRoutes from './ai.routes';
 import { Permission } from '@prisma/client';
 
 const router = Router();
@@ -23,5 +24,6 @@ router.use('/users', userRoutes);
 router.use('/records', financialRecordRoutes);
 router.use('/categories', categoryRoutes);
 router.use('/dashboard', dashboardRoutes);
+router.use('/ai', aiRoutes);
 
 export default router;

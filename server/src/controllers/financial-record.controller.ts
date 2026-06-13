@@ -7,7 +7,8 @@ const service = new FinancialRecordService();
 export class FinancialRecordController {
   async getAll(req: ProtectedRequest, res: Response) {
     try {
-      const result = await service.getRecords(req.query);
+      const userId = req.user?.id || 1;
+      const result = await service.getRecords(req.query, userId);
       res.status(200).json({ success: true, data: result.records, pagination: { total: result.total }, message: 'Records fetched successfully' });
     } catch (error: any) {
       res.status(500).json({ success: false, message: error.message });
@@ -16,7 +17,8 @@ export class FinancialRecordController {
 
   async getById(req: ProtectedRequest, res: Response) {
     try {
-      const record = await service.getRecordById(req.params.id);
+      const userId = req.user?.id || 1;
+      const record = await service.getRecordById(req.params.id, userId);
       if (!record) return res.status(404).json({ success: false, message: 'Record not found' });
       res.status(200).json({ success: true, data: record, message: 'Record fetched successfully' });
     } catch (error: any) {
@@ -37,7 +39,8 @@ export class FinancialRecordController {
 
   async update(req: ProtectedRequest, res: Response) {
     try {
-      const record = await service.updateRecord(req.params.id, req.body);
+      const userId = req.user?.id || 1;
+      const record = await service.updateRecord(req.params.id, req.body, userId);
       res.status(200).json({ success: true, data: record, message: 'Record updated successfully' });
     } catch (error: any) {
       res.status(400).json({ success: false, message: error.message });

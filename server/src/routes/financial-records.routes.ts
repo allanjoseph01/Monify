@@ -88,10 +88,10 @@ registry.registerPath({
   responses: { 200: { description: 'Deleted' }, 500: { description: 'Server error' } },
 });
 
-router.get('/', authentication, requireRole(['ADMIN', 'ANALYST']), controller.getAll as RequestHandler);
-router.get('/:id', authentication, requireRole(['ADMIN', 'ANALYST']), controller.getById as RequestHandler);
-router.post('/', authentication, requireRole(['ADMIN']), validator(CreateRecordSchema, ValidationSource.BODY), controller.create as RequestHandler);
-router.put('/:id', authentication, requireRole(['ADMIN']), validator(UpdateRecordSchema, ValidationSource.BODY), controller.update as RequestHandler);
-router.delete('/:id', authentication, requireRole(['ADMIN']), controller.delete as RequestHandler);
+router.get('/', authentication, requireRole(['ADMIN', 'USER']), controller.getAll as RequestHandler);
+router.get('/:id', authentication, requireRole(['ADMIN', 'USER']), controller.getById as RequestHandler);
+router.post('/', authentication, requireRole(['ADMIN', 'USER']), validator(CreateRecordSchema, ValidationSource.BODY), controller.create as RequestHandler);
+router.put('/:id', authentication, requireRole(['ADMIN', 'USER']), validator(UpdateRecordSchema, ValidationSource.BODY), controller.update as RequestHandler);
+router.delete('/:id', authentication, requireRole(['ADMIN', 'USER']), controller.delete as RequestHandler);
 
 export default router;

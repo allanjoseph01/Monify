@@ -3,10 +3,9 @@ import { PrismaClient, FinancialRecord } from '@prisma/client';
 const prisma = new PrismaClient();
 
 export class FinancialRecordRepository {
-  async findAll(filters: any, skip?: number, take?: number): Promise<{ records: FinancialRecord[], total: number }> {
-    const where: any = { deletedAt: null };
+  async findAll(filters: any, userId: number, skip?: number, take?: number): Promise<{ records: FinancialRecord[], total: number }> {
+    const where: any = { deletedAt: null, createdById: userId };
     if (filters.date) {
-      // Assuming naive match or parsing could go here
       where.date = new Date(filters.date as string);
     }
     if (filters.categoryId) where.categoryId = filters.categoryId;
@@ -25,22 +24,43 @@ export class FinancialRecordRepository {
     return { records, total };
   }
 
-  async findById(id: string): Promise<FinancialRecord | null> {
+  async findById(id: string, userId: number): Promise<FinancialRecord | null> {
     return prisma.financialRecord.findFirst({
-      where: { id, deletedAt: null },
+      where: { id, createdById: userId, deletedAt: null },
       include: { category: true }
     });
   }
 
   async create(data: any): Promise<FinancialRecord> {
-    return prisma.financialRecord.create({ data });
+    if (data.date) data.date = new Date(data.date);
+    return prisma.financialRecord.create({ 
+      data,
+      include: { 
+        category: true, 
+        createdBy: { select: { id: true, name: true } } 
+      }
+    });
   }
 
-  async update(id: string, data: any): Promise<FinancialRecord> {
-    return prisma.financialRecord.update({ where: { id }, data });
+  async update(id: string, data: any, userId: number): Promise<FinancialRecord> {
+    const record = await this.findById(id, userId);
+    if (!record) throw new Error('Record not found or access denied');
+
+    if (data.date) data.date = new Date(data.date);
+    return prisma.financialRecord.update({ 
+      where: { id }, 
+      data,
+      include: { 
+        category: true, 
+        createdBy: { select: { id: true, name: true } } 
+      }
+    });
   }
 
   async softDelete(id: string, deletedById: number): Promise<FinancialRecord> {
+    const record = await this.findById(id, deletedById);
+    if (!record) throw new Error('Record not found or access denied');
+
     return prisma.financialRecord.update({
       where: { id },
       data: { deletedAt: new Date(), deletedById },

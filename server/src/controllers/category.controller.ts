@@ -25,7 +25,11 @@ export class CategoryController {
 
   async create(req: Request, res: Response) {
     try {
-      const category = await service.createCategory(req.body);
+      const user = (req as any).user;
+      const category = await service.createCategory({
+        ...req.body,
+        createdById: user.id
+      });
       res.status(201).json({ success: true, data: category, message: 'Category created successfully' });
     } catch (error: any) {
       res.status(400).json({ success: false, message: error.message });
