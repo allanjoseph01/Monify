@@ -1,40 +1,71 @@
 # Monify 💰
 
-Monify is a high-performance, secure, and professional personal finance management backend. It provides a robust API for tracking income, expenses, and transfers with advanced features like role-based access control, JWT-based authentication, and a modular dashboard.
+Monify is a high-performance, secure, and professional personal finance management platform. It has evolved from a standalone backend to a comprehensive, multi-service system comprising a responsive web application, a secure Node.js API gateway, and an AI-powered microservice.
+
+---
+
+## 🏗️ System Architecture
+
+Monify is designed as a monorepo containing three core components:
+
+```mermaid
+graph TD
+    Client[Next.js Web Client] <-->|HTTP / JSON / Cookies| Server[Express API Server]
+    Server <-->|SQL| DB[(PostgreSQL Database)]
+    Server <-->|Cache / Rate Limiting| Redis[(Redis Caching)]
+    Server <-->|Internal HTTP / x-internal-key| AI[FastAPI AI Service]
+    AI <-->|Raw SQL / Analytics| DB
+```
+
+1. **Frontend (`/frontend`)**: A modern Next.js client built with React 19, TypeScript, and Tailwind CSS.
+2. **Backend Server (`/server`)**: An Express.js API gateway that manages authentication, business logic, role-based controls, data persistence, and proxies requests to the AI microservice.
+3. **AI Microservice (`/monify-ai`)**: A FastAPI Python service providing intelligent financial insights, anomaly detection, category predictions, and health score calculations.
 
 ---
 
 ## 🚀 Key Features
 
-### 🔐 Security & Authentication
-- **Multi-Role RBAC**: Support for `ADMIN`, `USER`, and `ANALYST` roles.
-- **Dual Token System**: JWT-based access and refresh tokens with rotation and cookie support.
-- **API Key Protection**: All endpoints (except health) require a valid `x-api-key`.
-- **Hardened**: Built with `Helmet`, `CORS`, and Redis-backed `Rate Limiting`.
-- **Audit Logs**: Automatic tracking of sensitive database actions.
+### 🔐 Security & Access Control
+- **Multi-Role RBAC**: Support for `ADMIN`, `USER`, and `ANALYST` roles with access permissions enforced at the route level.
+- **Dual-Token JWT Auth**: Secure cookie-based authorization utilizing RSA-256 public/private key pairs with automatic token rotation.
+- **API Key Protection**: Public endpoints protected by client-level API keys (`x-api-key`).
+- **Internal Service Communication**: Secure communication between Express.js and the Python AI service using dedicated signature headers (`x-internal-key`).
+- **Audit Logging**: Automatic database-driven logs of administrative and sensitive operations.
 
-### 📊 Financial Management
-- **Transactions**: Create and manage Income, Expense, and Transfer records.
-- **Categorization**: Customizable categories with metadata like colors and icons for UI integration.
-- **Dashboard API**: Ready-to-use endpoints for summary stats, category-wise breakdowns, and spending trends.
+### 📈 AI-Powered Insights
+- **Financial Health Score**: Calculates an overall rating (0–100) based on savings metrics, spending ratios, and payment consistency.
+- **Expense Anomaly Detection**: Uses statistical Z-score algorithms to catch unusual spending patterns.
+- **Spending Forecasts**: Implements Linear Regression models to predict future monthly expenses based on historical category trends.
+- **Smart Category Suggestions**: Uses Naive Bayes text classification to recommend transaction categories from merchant names and descriptions.
 
-### 🛠️ Developer Experience
-- **Swagger Documentation**: Automated OpenAPI 3.0 documentation with role-based details.
-- **Validation**: Strict runtime schema validation using `Zod`.
-- **Database**: Type-safe queries with `Prisma` and `PostgreSQL`.
-- **Logging**: Production-grade daily rotating logs using `Winston`.
+### 💼 Financial & User Management
+- **Transaction Ledger**: Track income, expenses, and transfers with customizable categories, tags, and icons.
+- **Analytical Dashboard**: Interactive visualizations showing cash flow charts, category breakdown ring-charts, and spending lists.
+- **User Directory**: Complete user profile management and status controls (active, suspended) for administrative tasks.
 
 ---
 
 ## 💻 Tech Stack
 
-- **Runtime**: Node.js
-- **Language**: TypeScript
+### Frontend
+- **Framework**: Next.js 16 (React 19 & App Router)
+- **Styling**: Tailwind CSS v4, Framer Motion
+- **State Management**: Zustand
+- **Charts**: Recharts
+- **Forms**: React Hook Form & Zod validation
+- **HTTP Client**: Axios
+
+### Backend API Server
+- **Runtime**: Node.js & TypeScript
 - **Framework**: Express.js
-- **Database**: PostgreSQL (Prisma ORM)
-- **Caching/Queue**: Redis (for Rate Limiting)
-- **Validation**: Zod
-- **Documentation**: Swagger UI / zod-to-openapi
+- **Database ORM**: Prisma (PostgreSQL)
+- **Caching**: Redis (Rate limiting and blacklist)
+- **Documentation**: Swagger UI & OpenAPI 3.0 via `zod-to-openapi`
+
+### AI Microservice
+- **Framework**: Python 3.11+ & FastAPI
+- **Data & ML Libraries**: Pandas, Scikit-learn, NumPy
+- **Database Client**: SQLAlchemy (Raw SQL queries for fast aggregation)
 
 ---
 
@@ -42,22 +73,32 @@ Monify is a high-performance, secure, and professional personal finance manageme
 
 ```text
 Monify/
-├── server/
-│   ├── prisma/             # Database schema and migrations
-│   ├── scripts/            # Database seeding and utility scripts
+├── frontend/                # Next.js web application
 │   ├── src/
-│   │   ├── controllers/    # Request handling logic
-│   │   ├── services/       # Business logic layer
-│   │   ├── repositories/   # Data access layer (Prisma)
-│   │   ├── routes/         # API route definitions
-│   │   ├── middlewares/    # Auth, Role, Validation middlewares
-│   │   ├── docs/           # Swagger/OpenAPI setup
-│   │   ├── core/           # Standardized API response & error handling
-│   │   ├── helpers/        # Utility & validator helpers
-│   │   └── index.ts        # Server entry point
-│   ├── .env                # Environment secrets
-│   └── tsconfig.json       # TypeScript configuration
-└── .gitignore              # Git ignore rules
+│   │   ├── app/             # App Router pages ((auth), (app) dashboard, records, AI, users)
+│   │   ├── components/      # UI components (charts, forms, layouts)
+│   │   ├── store/           # Zustand stores for auth & state
+│   │   └── hooks/           # Custom React hooks
+│   └── package.json
+│
+├── server/                  # Node.js + Express API Server
+│   ├── prisma/              # Schema definition and database migrations
+│   ├── scripts/             # Seeding utility scripts
+│   ├── src/
+│   │   ├── controllers/     # Route handlers
+│   │   ├── services/        # Business logic layer (includes AI proxy service)
+│   │   ├── routes/          # Express route registration
+│   │   ├── middlewares/     # Auth, RBAC, and validation middlewares
+│   │   └── index.ts         # Backend entrypoint
+│   └── package.json
+│
+└── monify-ai/               # Python FastAPI AI microservice
+    ├── app/
+    │   ├── api/             # API endpoints (anomalies, forecast, suggest, health-score)
+    │   ├── services/        # ML models and calculation logic
+    │   └── main.py          # FastAPI startup and config
+    ├── requirements.txt     # Python dependencies
+    └── venv/                # Local Python virtual environment
 ```
 
 ---
@@ -66,73 +107,106 @@ Monify/
 
 ### 1. Prerequisites
 - **Node.js**: v18+
+- **Python**: v3.11+
 - **PostgreSQL**: Running instance
-- **Redis**: Running instance (for rate limiting)
+- **Redis**: Running instance (for backend rate limiting)
 
-### 2. Clone and Install
-```bash
-git clone https://github.com/allanjoseph01/Monify.git
-cd Monify/server
-npm install
-```
+---
 
-### 3. Environment Configuration
-Create a `.env` file in the `server/` directory:
-```env
-PORT=8000
-NODE_ENV=development
+### 2. Backend Server Setup
 
-# Database
-DATABASE_URL="postgresql://user:password@localhost:5432/monify"
+1. Navigate to the `server/` directory and install dependencies:
+   ```bash
+   cd server
+   npm install
+   ```
 
-# Redis (for Rate Limiting)
-REDIS_URL="redis://localhost:6379"
+2. Configure the environment variables in `server/.env` (use `.env.example` as a template):
+   ```env
+   PORT=9090
+   NODE_ENV=development
+   DATABASE_URL="postgresql://username:password@localhost:5432/monify"
+   REDIS_URL="redis://localhost:6379"
+   X_API_KEY="your_secure_client_api_key"
+   # Generate your RSA-256 keys or use standard strings for local development
+   JWT_PRIVATE_KEY="your_private_key"
+   JWT_PUBLIC_KEY="your_public_key"
+   ```
 
-# Security
-JWT_PRIVATE_KEY="your_private_key"
-JWT_PUBLIC_KEY="your_public_key"
-ACCESS_TOKEN_VALIDITY_SEC=3600
-REFRESH_TOKEN_VALIDITY_SEC=2592000
+3. Deploy database tables and seed initial roles & permissions:
+   ```bash
+   npx prisma db push
+   npx ts-node scripts/seed-roles.ts
+   ```
 
-# API Key
-X_API_KEY="your_secret_api_key"
-```
+4. Start the Express server:
+   ```bash
+   npm run dev
+   ```
+   The backend API will run on `http://localhost:9090` and the API documentation will be available at `http://localhost:9090/api-docs`.
 
-### 4. Database Setup
-```bash
-# Push schema to database
-npx prisma db push
+---
 
-# (CRITICAL) Seed required roles
-npx ts-node scripts/seed-roles.ts
-```
+### 3. AI Service Setup
 
-### 5. Start the Server
-```bash
-# Development mode
-npm run dev
+1. Navigate to the `monify-ai/` directory:
+   ```bash
+   cd ../monify-ai
+   ```
 
-# Production build
-npm run build
-npm start
-```
+2. Initialize virtual environment & install dependencies:
+   ```bash
+   python -m venv venv
+   # On macOS/Linux:
+   source venv/bin/activate
+   # On Windows (PowerShell):
+   .\venv\Scripts\Activate.ps1
+   
+   pip install -r requirements.txt
+   ```
+
+3. Configure environment variables in `monify-ai/.env`:
+   ```env
+   DATABASE_URL="postgresql://username:password@localhost:5432/monify"
+   INTERNAL_SERVICE_KEY="your_shared_internal_secret_key"
+   ```
+
+4. Run the microservice:
+   ```bash
+   python -m app.main
+   ```
+   The AI microservice will run on `http://localhost:8001`.
+
+---
+
+### 4. Frontend Web App Setup
+
+1. Navigate to the `frontend/` directory and install dependencies:
+   ```bash
+   cd ../frontend
+   npm install
+   ```
+
+2. Create a `.env.local` file:
+   ```env
+   NEXT_PUBLIC_API_URL="http://localhost:9090/api"
+   NEXT_PUBLIC_X_API_KEY="your_secure_client_api_key"
+   ```
+
+3. Start the Next.js development server:
+   ```bash
+   npm run dev
+   ```
+   Open your browser and navigate to `http://localhost:3000`.
 
 ---
 
 ## 📄 API Documentation
 
-Once the server is running, visit:
-`http://localhost:8000/api-docs`
-
-Use the **Authorize** button to set your `x-api-key`.
-
-### Role Permissions Overview:
-| Endpoint Group | ADMIN | ANALYST | USER |
-| :--- | :---: | :---: | :---: |
-| **Auth** | ✅ | ✅ | ✅ |
-| **Financial Records** | Manages All | View All | View Own |
-| **User Mgmt** | ✅ | ❌ | ❌ |
-| **Dashboard** | ✅ | ✅ | ❌ |
+- **Interactive Swagger Docs**: Spin up the backend server and head to `http://localhost:9090/api-docs`.
+- **API Authentication**:
+  - Secure requests must include the custom header `x-api-key` corresponding to your configuration.
+  - User authorization uses HttpOnly cookie-based JWT access tokens (`accessToken` and `refreshToken`).
 
 ---
 
@@ -141,4 +215,4 @@ Use the **Authorize** button to set your `x-api-key`.
 This project is licensed under the ISC License.
 
 ---
-*Built with ❤️ for better financial management.*
+*Built with ❤️ for a smarter financial future.*
