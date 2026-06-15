@@ -23,7 +23,11 @@ api.interceptors.response.use(
   (response) => {
     // If the response follows the SuccessResponse structure, unwrap the data
     if (response.data && response.data.success && response.data.data !== undefined) {
-      return { ...response, data: response.data.data };
+      const unwrapped: any = { ...response, data: response.data.data };
+      if (response.data.pagination) {
+        unwrapped.pagination = response.data.pagination;
+      }
+      return unwrapped;
     }
     return response;
   },

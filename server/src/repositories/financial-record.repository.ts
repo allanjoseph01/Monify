@@ -5,11 +5,31 @@ const prisma = new PrismaClient();
 export class FinancialRecordRepository {
   async findAll(filters: any, userId: number, skip?: number, take?: number): Promise<{ records: FinancialRecord[], total: number }> {
     const where: any = { deletedAt: null, createdById: userId };
-    if (filters.date) {
+    
+    if (filters.type && filters.type !== 'ALL') {
+      where.type = filters.type;
+    }
+    
+    if (filters.search) {
+      where.description = {
+        contains: filters.search,
+        mode: 'insensitive',
+      };
+    }
+    
+    if (filters.startDate || filters.endDate) {
+      where.date = {};
+      if (filters.startDate) {
+        where.date.gte = new Date(filters.startDate as string);
+      }
+      if (filters.endDate) {
+        where.date.lte = new Date(filters.endDate as string);
+      }
+    } else if (filters.date) {
       where.date = new Date(filters.date as string);
     }
+
     if (filters.categoryId) where.categoryId = filters.categoryId;
-    if (filters.type) where.type = filters.type;
 
     const [records, total] = await Promise.all([
       prisma.financialRecord.findMany({

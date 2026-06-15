@@ -115,7 +115,7 @@ def get_health_score(db: Session, user_id: int) -> HealthScoreResponse:
         breakdown=HealthScoreBreakdown(
             savings_rate=float(savings_rate_score),
             spending_consistency=float(consistency_score),
-            anomaly_penalty=float(anomaly_penalty),
+            anomaly_penalty=float(anomaly_score),
             category_diversity=float(diversity_score)
         ),
         insight=insight
